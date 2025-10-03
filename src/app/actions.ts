@@ -1,6 +1,8 @@
 "use server";
 
 import { z } from "zod";
+import { initializeFirebase } from "@/firebase";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
 const contactFormSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -37,14 +39,25 @@ export async function submitContactForm(
     };
   }
   
-  // Here you would typically send an email, e.g., using Nodemailer
-  console.log("Form data received:");
-  console.log("Name:", parsed.data.name);
-  console.log("Email:", parsed.data.email);
-  console.log("Message:", parsed.data.message);
+  try {
+    const { firestore } = initializeFirebase();
+    const contactMessagesCollection = collection(firestore, 'contact_messages');
+    
+    await addDoc(contactMessagesCollection, {
+      name: parsed.data.name,
+      email: parsed.data.email,
+      message: parsed.data.message,
+      sentAt: serverTimestamp(),
+    });
 
-  // Simulate a delay
-  await new Promise(resolve => setTimeout(resolve, 1000));
+  } catch (error) {
+    console.error("Error saving contact message:", error);
+    return {
+      message: "There was an error saving your message. Please try again.",
+      fields: parsed.data,
+    }
+  }
+
 
   return { message: "Thanks for your message! I'll get back to you soon." };
 }
