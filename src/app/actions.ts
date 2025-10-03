@@ -1,7 +1,6 @@
 "use server";
 
 import { z } from "zod";
-import { addContactMessage } from "@/lib/firebase-admin";
 
 const contactFormSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -38,14 +37,7 @@ export async function submitContactForm(
     };
   }
   
-  try {
-    await addContactMessage({
-      name: parsed.data.name,
-      email: parsed.data.email,
-      message: parsed.data.message,
-    });
-    return { message: "Thanks for your message! I'll get back to you soon." };
-  } catch (error) {
-    return { message: "There was an error saving your message." };
-  }
+  // This is a server action, but we will trigger the DB write on the client.
+  // We return a success message that the client can use.
+  return { message: "success" };
 }

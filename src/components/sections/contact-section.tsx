@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { useActionState } from "react";
+import React, { useEffect, useActionState, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { submitContactForm } from "@/app/actions";
 import { Button } from "@/components/ui/button";
@@ -17,6 +16,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Send } from 'lucide-react';
+import { useFirestore, addDocumentNonBlocking } from "@/firebase";
+import { collection, serverTimestamp } from "firebase/firestore";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -31,25 +32,41 @@ function SubmitButton() {
 export function ContactSection() {
   const [state, formAction] = useActionState(submitContactForm, { message: "" });
   const { toast } = useToast();
-  const formRef = React.useRef<HTMLFormElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const firestore = useFirestore();
 
   useEffect(() => {
     if (state.message) {
-      if (state.issues) {
+      if (state.message === "success" && formRef.current) {
+        const formData = new FormData(formRef.current);
+        const name = formData.get("name") as string;
+        const email = formData.get("email") as string;
+        const message = formData.get("message") as string;
+
+        if (firestore) {
+          const contactMessagesCollection = collection(firestore, 'contact_messages');
+          addDocumentNonBlocking(contactMessagesCollection, {
+            name,
+            email,
+            message,
+            sentAt: serverTimestamp(),
+          });
+        }
+        
+        toast({
+          title: "Success",
+          description: "Thanks for your message! I'll get back to you soon.",
+        });
+        formRef.current?.reset();
+      } else if (state.issues) {
         toast({
           title: "Error",
           description: state.message,
           variant: "destructive",
         });
-      } else {
-        toast({
-          title: "Success",
-          description: state.message,
-        });
-        formRef.current?.reset();
       }
     }
-  }, [state, toast]);
+  }, [state, toast, firestore]);
 
   return (
     <section id="contact" className="container py-12 md:py-16">
