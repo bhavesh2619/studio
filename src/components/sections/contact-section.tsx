@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { submitContactForm } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,7 +29,7 @@ function SubmitButton() {
 }
 
 export function ContactSection() {
-  const [state, formAction] = useFormState(submitContactForm, { message: "" });
+  const [state, formAction] = useActionState(submitContactForm, { message: "" });
   const { toast } = useToast();
   const formRef = React.useRef<HTMLFormElement>(null);
 
