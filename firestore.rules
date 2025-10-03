@@ -1,0 +1,87 @@
+/**
+ * @file Firebase Security Rules for Portfolio Website
+ *
+ * @core_philosophy This ruleset implements a public read, restricted write security model.
+ *   - `Projects` and `BlogPosts` are publicly readable, but only administrators can create, update, or delete them.
+ *   - `ContactMessages` and `ChatMessages` can be created by anyone (including anonymous users), but only administrators can read, update, or delete them.
+ *
+ * @data_structure
+ *   - `/projects/{projectId}`: Stores project data.
+ *   - `/blog_posts/{blogPostId}`: Stores blog post data.
+ *   - `/contact_messages/{contactMessageId}`: Stores contact form submissions.
+ *   - `/chat_messages/{chatMessageId}`: Stores chat messages.
+ *
+ * @key_security_decisions
+ *   - Public read access for `projects` and `blog_posts` collections.
+ *   - Only authenticated administrators can create, update, or delete data in `projects` and `blog_posts`.
+ *   - Anyone can create `contact_messages` or `chat_messages`.
+ *   - Only authenticated administrators can read, update, or delete `contact_messages` or `chat_messages`.
+ *   - No user listing is allowed (to protect user privacy).
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Allows public read access to project data. Only administrators can create, update, or delete projects.
+     * @path /projects/{projectId}
+     * @allow (get, list): if true
+     * @allow (create, update, delete): if isAdmin()
+     * @deny (create, update, delete): if !isAdmin()
+     * @principle Public read, admin-only write
+     */
+    match /projects/{projectId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Allows public read access to blog post data. Only administrators can create, update, or delete blog posts.
+     * @path /blog_posts/{blogPostId}
+     * @allow (get, list): if true
+     * @allow (create, update, delete): if isAdmin()
+     * @deny (create, update, delete): if !isAdmin()
+     * @principle Public read, admin-only write
+     */
+    match /blog_posts/{blogPostId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Allows anyone to create contact messages, but only administrators can read, update, or delete them.
+     * @path /contact_messages/{contactMessageId}
+     * @allow (create): if true
+     * @allow (get, list, update, delete): if isAdmin()
+     * @deny (get, list, update, delete): if !isAdmin()
+     * @principle Public create, admin-only access
+     */
+    match /contact_messages/{contactMessageId} {
+      allow create: if true;
+      allow get, list, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Allows anyone to create chat messages, but only administrators can read, update, or delete them.
+     * @path /chat_messages/{chatMessageId}
+     * @allow (create): if true
+     * @allow (get, list, update, delete): if isAdmin()
+     * @deny (get, list, update, delete): if !isAdmin()
+     * @principle Public create, admin-only access
+     */
+    match /chat_messages/{chatMessageId} {
+      allow create: if true;
+      allow get, list, update, delete: if isAdmin();
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // TODO: Replace with actual admin role check (e.g., check a custom claim)
+    function isAdmin() {
+      return isSignedIn(); // For now, any signed-in user is considered an admin.
+    }
+  }
+}

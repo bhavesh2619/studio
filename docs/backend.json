@@ -1,0 +1,233 @@
+{
+  "entities": {
+    "Project": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Project",
+      "type": "object",
+      "description": "Represents a project showcased in the portfolio.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the project."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the project."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the project."
+        },
+        "techStack": {
+          "type": "array",
+          "description": "List of technologies used in the project.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "githubLink": {
+          "type": "string",
+          "description": "Link to the project's GitHub repository.",
+          "format": "uri"
+        },
+        "liveDemoLink": {
+          "type": "string",
+          "description": "Link to the live demo of the project.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "techStack",
+        "githubLink",
+        "liveDemoLink"
+      ]
+    },
+    "BlogPost": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BlogPost",
+      "type": "object",
+      "description": "Represents a blog post.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the blog post."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the blog post."
+        },
+        "content": {
+          "type": "string",
+          "description": "Content of the blog post in Markdown format."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Date and time when the blog post was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Date and time when the blog post was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ContactMessage",
+      "type": "object",
+      "description": "Represents a message submitted through the contact form.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the contact message."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the person submitting the message."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the person submitting the message.",
+          "format": "email"
+        },
+        "message": {
+          "type": "string",
+          "description": "Content of the message."
+        },
+        "sentAt": {
+          "type": "string",
+          "description": "Date and time when the message was sent.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "message",
+        "sentAt"
+      ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents a chat message received via the chatbot.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the chat message."
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Name of the person sending the message (optional)."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email of the person sending the message (optional).",
+          "format": "email"
+        },
+        "message": {
+          "type": "string",
+          "description": "Content of the chat message."
+        },
+        "receivedAt": {
+          "type": "string",
+          "description": "Date and time when the message was received.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "message",
+        "receivedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/projects/{projectId}",
+        "definition": {
+          "entityName": "Project",
+          "schema": {
+            "$ref": "#/backend/entities/Project"
+          },
+          "description": "Stores project details. Publicly accessible for reading, but creation/modification is restricted to the administrator.",
+          "params": [
+            {
+              "name": "projectId",
+              "description": "Unique identifier for the project."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/blog_posts/{blogPostId}",
+        "definition": {
+          "entityName": "BlogPost",
+          "schema": {
+            "$ref": "#/backend/entities/BlogPost"
+          },
+          "description": "Stores blog post content. Publicly accessible for reading, but creation/modification is restricted to the administrator.",
+          "params": [
+            {
+              "name": "blogPostId",
+              "description": "Unique identifier for the blog post."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/contact_messages/{contactMessageId}",
+        "definition": {
+          "entityName": "ContactMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ContactMessage"
+          },
+          "description": "Stores messages submitted via the contact form. Any user can create a message, but reading and modification are restricted to the administrator.",
+          "params": [
+            {
+              "name": "contactMessageId",
+              "description": "Unique identifier for the contact message."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/chat_messages/{chatMessageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Stores chat messages received via the chatbot. Any user can create a message, but reading and modification are restricted to the administrator.",
+          "params": [
+            {
+              "name": "chatMessageId",
+              "description": "Unique identifier for the chat message."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to showcase projects, blog posts, and contact/chat messages for a personal portfolio website. It emphasizes authorization independence and supports secure listing. The structure segregates different data types into separate collections to simplify security rules and adhere to the principle of homogeneous security posture.\n\nAuthorization Independence:\n*   The structure avoids hierarchical authorization dependencies. All collections can be secured based on `request.auth.uid` or through public access where appropriate. The `ContactMessage` and `ChatMessage` collections are designed to be globally accessible for creation (any user can submit a message), while access to read or modify these messages is restricted to the website administrator.\n\nQAPs Support:\n*   Secure list operations are achieved by segregating data with different access requirements. Public data (projects, blog posts) resides in collections with less restrictive rules, while private data (contact messages) can be secured using dedicated admin role checks.\n*   The structure is optimized for listing projects and blog posts efficiently without requiring complex filtering in rules. Each collection is designed to hold data of a similar security posture, simplifying the rule definitions and improving performance."
+  }
+}
