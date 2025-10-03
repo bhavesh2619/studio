@@ -1,8 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { initializeFirebase, addDocumentNonBlocking } from "@/firebase";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { addContactMessage } from "@/lib/firebase-admin";
 
 const contactFormSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -39,15 +38,14 @@ export async function submitContactForm(
     };
   }
   
-  const { firestore } = initializeFirebase();
-  const contactMessagesCollection = collection(firestore, 'contact_messages');
-  
-  addDocumentNonBlocking(contactMessagesCollection, {
-    name: parsed.data.name,
-    email: parsed.data.email,
-    message: parsed.data.message,
-    sentAt: serverTimestamp(),
-  });
-
-  return { message: "Thanks for your message! I'll get back to you soon." };
+  try {
+    await addContactMessage({
+      name: parsed.data.name,
+      email: parsed.data.email,
+      message: parsed.data.message,
+    });
+    return { message: "Thanks for your message! I'll get back to you soon." };
+  } catch (error) {
+    return { message: "There was an error saving your message." };
+  }
 }
