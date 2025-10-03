@@ -8,7 +8,7 @@ export function HeroSection() {
     <section id="home" className="container flex h-[calc(100dvh-57px)] items-center">
       <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
         <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
-          Your Name Here
+          BHAVESH CHOUDHARY
         </h1>
         <p className="mt-4 max-w-xl text-lg text-muted-foreground md:text-xl">
           A passionate full-stack developer turning ideas into elegant and
