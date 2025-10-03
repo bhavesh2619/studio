@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { initializeFirebase } from "@/firebase";
+import { initializeFirebase, addDocumentNonBlocking } from "@/firebase";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
 const contactFormSchema = z.object({
@@ -39,25 +39,15 @@ export async function submitContactForm(
     };
   }
   
-  try {
-    const { firestore } = initializeFirebase();
-    const contactMessagesCollection = collection(firestore, 'contact_messages');
-    
-    await addDoc(contactMessagesCollection, {
-      name: parsed.data.name,
-      email: parsed.data.email,
-      message: parsed.data.message,
-      sentAt: serverTimestamp(),
-    });
-
-  } catch (error) {
-    console.error("Error saving contact message:", error);
-    return {
-      message: "There was an error saving your message. Please try again.",
-      fields: parsed.data,
-    }
-  }
-
+  const { firestore } = initializeFirebase();
+  const contactMessagesCollection = collection(firestore, 'contact_messages');
+  
+  addDocumentNonBlocking(contactMessagesCollection, {
+    name: parsed.data.name,
+    email: parsed.data.email,
+    message: parsed.data.message,
+    sentAt: serverTimestamp(),
+  });
 
   return { message: "Thanks for your message! I'll get back to you soon." };
 }
